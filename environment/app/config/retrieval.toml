@@ -1,0 +1,2 @@
+top_k = 10
+hybrid_weight_lexical = 1.0

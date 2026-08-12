@@ -1,0 +1,7 @@
+{
+  "prior": "kb_refresh_v1",
+  "current": "kb_refresh_v2",
+  "added_record_batches": 5,
+  "added_docs": 7,
+  "ranking_params_revision": "rp_20260512"
+}

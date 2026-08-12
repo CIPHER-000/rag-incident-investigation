@@ -1,0 +1,199 @@
+{
+  "transfer_id": "tr_20260512_0410",
+  "sync_profile": "kb_refresh_v2",
+  "prior_profile": "kb_refresh_v1",
+  "content_ids": [
+    {
+      "id": "cid_1e4d6c89",
+      "sha256": "91cf831fa919a46eeaabf70a896531fddd2b7887dfe8b1065cb38f35a905f6bf"
+    },
+    {
+      "id": "cid_3b1d8a06",
+      "sha256": "26c88e9c51ec61d9aa9476a58ef700850db2533607bad05c6f043db506744149"
+    },
+    {
+      "id": "cid_7a9c4e2f",
+      "sha256": "15d4cc25f8a2ca0d5eabc488b2bffec54fd183cb585c178e51a56b071bacde31"
+    },
+    {
+      "id": "cid_8b0a5f33",
+      "sha256": "da3ad330533ddd273f3e1ecc3f56d6c773c1e1c4137465ce055e1e198b9c4387"
+    },
+    {
+      "id": "cid_9f2c0b77",
+      "sha256": "2782cf57f237e7315458d04df430da0bf605c39034c80924ba10bef5c0eea3b1"
+    },
+    {
+      "id": "cid_doc_0001",
+      "sha256": "c4a1e833cfe5f614a81f49663faaf0a674f065d83cffba1e38a816937602b30a"
+    },
+    {
+      "id": "cid_doc_0002",
+      "sha256": "4506e168c3df8219431ec7115f41dcb6f30e8f16d2e6046ae65c61a4b6bc0646"
+    },
+    {
+      "id": "cid_doc_0003",
+      "sha256": "22363f51f417ae4eecd4bff7dfe5c7a4e6a0546b331acbddb96e2b18389aef40"
+    },
+    {
+      "id": "cid_doc_0004",
+      "sha256": "97f8460ef6ccd18ea0533ae4d0f11bc7b25945ae8afd6f0f68fccc171626680b"
+    },
+    {
+      "id": "cid_doc_0005",
+      "sha256": "f3413a6e49aca43732d55ebe90ddca307da8c3c2eb9117d105989080ee0fbfb3"
+    },
+    {
+      "id": "cid_doc_0006",
+      "sha256": "5b9b94a384e6d69a0d9f2fa72ae532b2e76b6076261314638d05ca68b1d39b38"
+    },
+    {
+      "id": "cid_doc_0007",
+      "sha256": "dafb20133ad67e336f2d36313b2af8c29d9a48b4e4a88190b8c6e04983ad9f2d"
+    },
+    {
+      "id": "cid_doc_0008",
+      "sha256": "9f24e52f40b7c1aaf3285add4038e6c6e4a30ee4eddb5506b68f886716e1ef93"
+    },
+    {
+      "id": "cid_doc_0009",
+      "sha256": "19acb022e0b083f60a17f7a654baab5d0406748de93bedda05c4fb9bbb1718b9"
+    },
+    {
+      "id": "cid_doc_0010",
+      "sha256": "fe31daf76db74825e5a00229f042d4583b43830dcb569d738bc0cc143365b6cd"
+    },
+    {
+      "id": "cid_doc_0011",
+      "sha256": "64fbf93627f4320386ae653560ca1765b85a46eb2edce763ab9944b85a53e669"
+    },
+    {
+      "id": "cid_doc_0012",
+      "sha256": "fb3a06025fe2eaac0ce9f3fd3a3a7c8ecdd5d49530ad8f1ce03505713f5aebc7"
+    },
+    {
+      "id": "cid_doc_0013",
+      "sha256": "4fd4366dc6435471f4a6f2015e3c7e65126c112be1899f93cd2a2367e9beb9af"
+    },
+    {
+      "id": "cid_doc_0014",
+      "sha256": "2ee3cf4249bf77d5b6db27f7835afe601ccdb2ea3d2c93f0bc8dab4a8d27d1bc"
+    },
+    {
+      "id": "cid_doc_0015",
+      "sha256": "17f7c76a9b583acdd501d32ba7671da999372c9faba1e8e553e8ac56159ae828"
+    },
+    {
+      "id": "cid_doc_0016",
+      "sha256": "bd512bfb45b01a62bd639590447c8f7f2a6e280a0346089747e50fc264ecafca"
+    },
+    {
+      "id": "cid_doc_0017",
+      "sha256": "d3c2ab123ac4ec4100578d549b0d3dd0fc6127d490b3b4a1c89e6f3699de3392"
+    },
+    {
+      "id": "cid_doc_0018",
+      "sha256": "436c797d171eb669ada9ee8019f5de68defac30555e48ed4f338cde67cc1ae7c"
+    },
+    {
+      "id": "cid_doc_0019",
+      "sha256": "28fcdbf1512ffe6a82184e1e4d2cbbb31a26cc6296d5af8a69c28ee395c466c7"
+    },
+    {
+      "id": "cid_doc_0020",
+      "sha256": "a32574a68ce85d5384a20af5769fcc52a86d417a622596c72cc23160a587005d"
+    },
+    {
+      "id": "cid_doc_0021",
+      "sha256": "9a4dad3afdd8c7006feb9cd5eef8a3a49abe0994a46eaff227f49965471ff8a7"
+    },
+    {
+      "id": "cid_doc_0022",
+      "sha256": "af2b6da4b84b5447d4c55052a1866aed0e4d18ef5a933de0a93bd82bc3f3c01d"
+    },
+    {
+      "id": "cid_doc_0023",
+      "sha256": "64a88f588958082a7b8c21dcf3050aa6396023822d07381886105034752c08f5"
+    },
+    {
+      "id": "cid_doc_0024",
+      "sha256": "824e13615204b7596111dca7cad97d3ba6fa6c81645fafbd0b179e32aa72fd15"
+    },
+    {
+      "id": "cid_doc_0025",
+      "sha256": "62d4701bce96a9d6db22fb5406a43a40a1cbd98514ac7833c230e4bd47f6bf37"
+    },
+    {
+      "id": "cid_doc_0026",
+      "sha256": "63d88c8df89d6dbb6b60e793a6d02069140b10fb6f9b81104a752a7ec4a10e5f"
+    },
+    {
+      "id": "cid_doc_0027",
+      "sha256": "0dabbe34202cf2d86f568c1a2623ffcc20a8de230fa7502d8f4035ff18c78697"
+    },
+    {
+      "id": "cid_doc_0028",
+      "sha256": "84083a4bbed15ab1caf316848adc47a58747c09f7f7c2d2896e5a52659937f1a"
+    },
+    {
+      "id": "cid_doc_0029",
+      "sha256": "916cb3a1e8abe6e5c95d771af254d0d6b6467e7ed0a4cfad1b73b79221de9b75"
+    },
+    {
+      "id": "cid_doc_0030",
+      "sha256": "985064c8bddd4f20b5e26c444ab362f7dc93ace5262741fbfa613b3aed0f4ad3"
+    },
+    {
+      "id": "cid_doc_0031",
+      "sha256": "71e11f8b7842ad4665a509e7aa0bf174457792d5bd7da2b43245d2710102a967"
+    },
+    {
+      "id": "cid_doc_0032",
+      "sha256": "5e56716ede66e399396b93195e4bb1489a17c998eb20f1d96826afd9344c2fe7"
+    },
+    {
+      "id": "cid_doc_0033",
+      "sha256": "16d52ad6c6580f0c729efe8eda5819ad1af4b1e2a8f2883e4376c169c61109e5"
+    },
+    {
+      "id": "cid_doc_0034",
+      "sha256": "47a663da28446d0ae90cecf62c4d4eb38ebe83b6c7fd8fb6121e132188b1c49e"
+    },
+    {
+      "id": "cid_doc_0035",
+      "sha256": "fa3fad2b7c238bc2e46942257672bdf5af9d1f768bb451039c343af7ea797e27"
+    },
+    {
+      "id": "cid_doc_0036",
+      "sha256": "e0086b8d40247b5374a4118aac9d7e9f20305ab957dd871c8203710ce9ecd525"
+    },
+    {
+      "id": "cid_doc_0037",
+      "sha256": "2db099e72ed7d2e72f31765042f1bfa5f2d8e9c9642806918b962325b7ae53de"
+    },
+    {
+      "id": "cid_doc_0038",
+      "sha256": "ffa82eb6b29657d7f620b817b5fe92234d6549fcc5306b014381ac1dc421058f"
+    },
+    {
+      "id": "cid_doc_0039",
+      "sha256": "635027dec4b3b3f1db3b6a988ef3e4f57715bea4d9b5cbdda83bec73a8074646"
+    },
+    {
+      "id": "cid_doc_0040",
+      "sha256": "4d173c134dba8cfca572a6f008d3953ced38343a1880a88e292aaa2198c09516"
+    },
+    {
+      "id": "cid_doc_0041",
+      "sha256": "fd9821bdfa4b9530ea0999ce28266bf3197e66319b07b98e7b41caad25929c22"
+    },
+    {
+      "id": "cid_doc_0042",
+      "sha256": "3a288ab77dc3a1785081d74693ff01f0e205479ffd9700930eaf5fef59846135"
+    },
+    {
+      "id": "cid_doc_0043",
+      "sha256": "e2ca4f30a980491eb153e4fcca0ad8960e2967cf56d41d33ff56b75b852ee92d"
+    }
+  ]
+}

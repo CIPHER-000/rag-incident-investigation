@@ -1,0 +1,10 @@
+{"payload": {"canonical_doc_id": "cid_doc_0001", "utterance": "Platform runbook entry 0: describe workflow for team 0 operations."}, "record_id": "rec_0001"}
+{"payload": {"canonical_doc_id": "cid_doc_0002", "utterance": "Steps to on-call runbooks for prod environments?"}, "record_id": "rec_0002"}
+{"payload": {"canonical_doc_id": "cid_doc_0003", "utterance": "Platform runbook entry 2: describe workflow for team 2 operations."}, "record_id": "rec_0003"}
+{"payload": {"canonical_doc_id": "cid_doc_0004", "utterance": "Steps to data retention for prod environments?"}, "record_id": "rec_0004"}
+{"payload": {"canonical_doc_id": "cid_doc_0005", "utterance": "Platform runbook entry 4: describe workflow for team 4 operations."}, "record_id": "rec_0005"}
+{"payload": {"canonical_doc_id": "cid_doc_0006", "utterance": "Steps to incident comms for prod environments?"}, "record_id": "rec_0006"}
+{"payload": {"canonical_doc_id": "cid_doc_0007", "utterance": "Platform runbook entry 6: describe workflow for team 1 operations."}, "record_id": "rec_0007"}
+{"payload": {"canonical_doc_id": "cid_doc_0008", "utterance": "Steps to snapshot policy for prod environments?"}, "record_id": "rec_0008"}
+{"payload": {"canonical_doc_id": "cid_doc_0009", "utterance": "Platform runbook entry 8: describe workflow for team 3 operations."}, "record_id": "rec_0009"}
+{"payload": {"canonical_doc_id": "cid_doc_0010", "utterance": "Steps to schema migrations for prod environments?"}, "record_id": "rec_0010"}

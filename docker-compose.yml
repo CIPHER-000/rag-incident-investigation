@@ -1,0 +1,26 @@
+services:
+  app:
+    build:
+      context: ./environment
+      dockerfile: Dockerfile
+    working_dir: /app
+    volumes:
+      - ./tests:/tests:ro
+      - app-output:/app/output
+    command: sleep infinity
+
+  verifier:
+    build:
+      context: ./environment
+      dockerfile: Dockerfile
+    working_dir: /app
+    volumes:
+      - ./tests:/tests:ro
+      - app-output:/app/output
+    depends_on:
+      - app
+    profiles:
+      - test
+
+volumes:
+  app-output:

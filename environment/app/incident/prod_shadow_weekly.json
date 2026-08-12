@@ -1,0 +1,14 @@
+{
+  "weeks": [
+    {
+      "week": "2026-W18",
+      "helpfulness": 4.2,
+      "citation_precision": 0.81
+    },
+    {
+      "week": "2026-W19",
+      "helpfulness": 3.1,
+      "citation_precision": 0.62
+    }
+  ]
+}

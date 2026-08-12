@@ -1,0 +1,7 @@
+sync_profile = "kb_refresh_v2"
+bundle_root = "/app/data/staging/bundles"
+workspace = "/app/workspace/current"
+catalog_path = "/app/catalog/content_registry.json"
+index_output = "/app/output/index"
+reference_prompts = "/app/data/reference/challenge_sets/hs_v3/prompts.jsonl"
+reference_relevance = "/app/data/reference/challenge_sets/hs_v3/relevance.jsonl"

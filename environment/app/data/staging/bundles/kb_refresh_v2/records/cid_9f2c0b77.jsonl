@@ -1,0 +1,10 @@
+{"payload": {"utterance": "aggregate metric bucket 0 variance 0.00"}, "record_id": "an_000"}
+{"payload": {"utterance": "aggregate metric bucket 1 variance 0.01"}, "record_id": "an_001"}
+{"payload": {"utterance": "aggregate metric bucket 2 variance 0.02"}, "record_id": "an_002"}
+{"payload": {"utterance": "aggregate metric bucket 3 variance 0.03"}, "record_id": "an_003"}
+{"payload": {"utterance": "aggregate metric bucket 4 variance 0.04"}, "record_id": "an_004"}
+{"payload": {"utterance": "aggregate metric bucket 5 variance 0.05"}, "record_id": "an_005"}
+{"payload": {"utterance": "aggregate metric bucket 6 variance 0.06"}, "record_id": "an_006"}
+{"payload": {"utterance": "aggregate metric bucket 7 variance 0.07"}, "record_id": "an_007"}
+{"payload": {"utterance": "aggregate metric bucket 8 variance 0.08"}, "record_id": "an_008"}
+{"payload": {"utterance": "aggregate metric bucket 9 variance 0.09"}, "record_id": "an_009"}

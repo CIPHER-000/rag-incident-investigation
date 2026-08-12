@@ -1,0 +1,6 @@
+{
+  "mean_segment_length": 512,
+  "std_segment_length": 41,
+  "before_hash": "seg_v1_9b2c",
+  "after_hash": "seg_v1_9b2c"
+}
