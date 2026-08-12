@@ -6,6 +6,8 @@ services:
     working_dir: /app
     volumes:
       - ./tests:/tests:ro
+      - ./scripts:/scripts:ro
+      - ./solution:/solution:ro
       - app-output:/app/output
     command: sleep infinity
 
@@ -16,6 +18,8 @@ services:
     working_dir: /app
     volumes:
       - ./tests:/tests:ro
+      - ./scripts:/scripts:ro
+      - ./solution:/solution:ro
       - app-output:/app/output
     depends_on:
       - app
