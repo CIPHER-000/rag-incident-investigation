@@ -3,6 +3,7 @@ __pycache__/
 .pytest_cache/
 jobs/
 *.log
+!environment/app/incident/ingest_audit.log
 .env
 .env.*
 

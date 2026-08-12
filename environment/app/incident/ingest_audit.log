@@ -1,0 +1,4 @@
+2026-05-12T04:11:02Z ingest start profile=kb_refresh_v2
+2026-05-12T04:11:18Z batch docs ingested count=42 profile=kb_refresh_v2
+2026-05-12T04:11:24Z batch records ingested count=38 ids=cid_7a9c4e2f,cid_3b1d8a06,cid_9f2c0b77,cid_1e4d6c89,cid_8b0a5f33
+2026-05-12T04:11:31Z ingest complete index_version=iv_20260512T0411
