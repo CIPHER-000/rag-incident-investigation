@@ -1,185 +1,230 @@
 # RAG Incident Investigation
 
-An agent evaluation task built around a realistic retrieval pipeline incident. The scenario models what happens when offline RAG metrics improve while production search quality degrades — a failure mode that standard text-generation benchmarks do not capture.
+A difficult agent-evaluation benchmark built around a realistic RAG production incident. The scenario presents a retrieval pipeline where offline metrics and production quality diverge after a knowledge-base refresh — a failure mode that standard coding and text-generation benchmarks do not capture.
 
 **Author:** Henry Giwa  
-**Category:** ML engineering / incident response / retrieval diagnostics
+**Category:** ML engineering · incident response · retrieval diagnostics  
+**Difficulty:** Hard (expert ~90 min · junior ~240 min)
 
 ---
 
 ## Overview
 
-Meridian Docs Search runs a knowledge-base refresh pipeline: sync staging bundles, build a search index, and score retrieval quality offline before promoting to production. After the 2026-05-12 KB refresh, offline `recall@10` jumped from **0.54 → 0.83**, but production shadow helpfulness dropped from **4.2 → 3.1**.
+**RAG Incident Investigation** is a self-contained benchmark environment that places an agent on-call for a fictional documentation search platform, *Meridian Docs Search*. After a scheduled KB refresh, offline retrieval scoring reports improved `recall@10`, while production shadow metrics show declining helpfulness. The agent must investigate bundled incident artifacts, reason over conflicting evidence, patch incomplete pipeline tooling, rebuild the search index, validate the fix, and produce structured deliverables — all within a constrained, read-only evidence layer.
 
-Your job is to investigate the incident artifacts, identify the root cause, patch the broken tooling, rebuild the index, rerun offline scoring, and document findings — without replacing the platform.
+This repository packages the full benchmark: a Dockerized application environment, synthetic incident data, pipeline scripts, behavioral test suite, reference solution (for operators), and task metadata. Agent-facing instructions live in [`instruction.md`](instruction.md); this document is written for human reviewers.
 
-This repository contains:
-
-- A self-contained synthetic incident environment (Docker)
-- Incomplete pipeline tooling with a deliberate indexing bug
-- A reference solution and behavioral test suite
-- Benchmark metadata (`task.toml`, `instruction.md`) for agent evaluation
+The benchmark was developed as part of benchmark-design work at **Parsewave**, where the objective was to construct difficult, realistic environments for evaluating frontier models on engineering tasks that go beyond isolated code generation.
 
 ---
 
-## Why this problem matters
+## Why This Benchmark Matters
 
-Production RAG systems fail in ways that surface only when you cross-check **offline retrieval metrics**, **catalog semantics**, and **live user outcomes**. A model or pipeline change can inflate benchmark recall by indexing the wrong corpus while real users receive FAQ draft snippets instead of authoritative documents.
+Frontier LLM evaluation increasingly needs tasks that measure whether a model can **operate as an engineer inside an unfamiliar system** — not merely produce syntactically valid code from a prompt.
 
-This task evaluates capabilities that matter for frontier LLM reliability work:
+Most coding benchmarks ask: *can the model write a function?* This benchmark asks: *can the model investigate an ambiguous production incident, form and reject hypotheses using heterogeneous evidence, modify existing tooling under constraints, and demonstrate that the repair is correct?*
 
-| Capability | What the task tests |
+| Gap in traditional benchmarks | What this benchmark exercises |
 |---|---|
-| Multi-artifact reasoning | Correlating metrics, ingest logs, catalog metadata, and production exemplars |
-| Hypothesis rejection | Ruling out plausible causes (encoder drift, latency) with metric evidence |
-| Systems debugging | Tracing a bug through sync → index → score pipeline code |
-| Correctness under constraints | Fixing tooling without modifying read-only incident or reference data |
-| Deterministic rebuild | Producing stable index output across repeated runs |
+| Single-file code generation | Multi-stage pipeline debugging (sync → index → score) |
+| Explicit problem statements | Inference from incident tickets, logs, and metric snapshots |
+| No conflicting signals | Deliberate tension between offline and production metrics |
+| Unconstrained edits | Read-only evidence; patches limited to designated tooling |
+| Pass/fail on output match | Behavioral verification with integrity checks and determinism |
 
-Ordinary text-generation benchmarks cannot detect whether an agent correctly distinguishes **catalog `kind: document`** from **`kind: record_batch`**, or whether it understands that inflated recall comes from indexing warehouse rollup utterances rather than authored guides.
+Production RAG systems are particularly susceptible to failures where **offline retrieval metrics improve while user-facing quality degrades** — for example, when the indexed corpus scope drifts from what the live service should serve. Detecting and repairing that class of failure requires correlating catalog semantics, ingest evidence, scoring reports, and production exemplars. Simple text-generation or algorithmic coding tasks do not test this capability.
+
+This benchmark is designed as an **evaluation environment** for frontier models and autonomous agents. It is not a training dataset and does not, by itself, train or fine-tune any model.
 
 ---
 
-## Problem definition
+## What I Built
 
-### Plain language
+The benchmark environment simulates a minimal but realistic ML-ops incident response workflow:
 
-After a KB refresh, the search team sees better offline scores but worse real user experience. Something in the refresh pipeline indexed content that should not be searchable. Investigate, fix the indexer, prove the fix with metrics, and write an RCA.
-
-### Technical definition
-
-Given:
-
-- Incident artifacts under `/app/incident/` (metrics, logs, exemplars, taxonomy)
-- A content registry at `/app/catalog/content_registry.json`
-- Staging bundles at `/app/data/staging/bundles/{profile}/`
-- Pipeline tools: `sync_bundle.py`, `build_index.py`, `run_offline_scoring.py`
-
-Produce under `/app/output/`:
-
-| Output | Description |
+| Component | Description |
 |---|---|
-| `rca.json` | Root cause analysis with taxonomy code C1–C6 |
-| `scoring_report.json` | Post-fix offline recall metrics |
+| **Synthetic incident package** | Tickets, offline metric snapshots, production shadow data, ingest audit logs, failure exemplars, and a structured cause taxonomy |
+| **Content registry & staging bundles** | Catalog metadata and versioned KB refresh profiles (`kb_refresh_v1`, `v2`, `v2k`) with docs and record batches |
+| **RAG refresh pipeline** | Three Python tools — bundle sync, index construction, offline scoring — with deliberately incomplete indexing logic |
+| **Reference challenge set** | Held-out prompts and relevance labels (`hs_v3`) for deterministic offline evaluation |
+| **Behavioral verifier** | Pytest suite with SHA-256 integrity guards on read-only artifacts |
+| **Docker environment** | Reproducible container based on Python 3.13 with bundled data and mounted test/solution volumes |
+| **Task specification** | [`instruction.md`](instruction.md) defines agent deliverables; [`task.toml`](task.toml) carries benchmark metadata |
+
+The environment is intentionally **under-specified at the code level**: the agent must discover what is wrong by reading evidence, not by following a README.
+
+---
+
+## Benchmark Design
+
+The task requires an agent to demonstrate several engineering capabilities at a high level:
+
+1. **Multi-artifact reasoning** — Correlate incident tickets, metric JSON, ingest logs, catalog entries, and production exemplars into a coherent picture.
+2. **Hypothesis formation and rejection** — The incident narrative suggests plausible but incorrect explanations (e.g., model/encoder changes, latency regression). The agent must reject these using metric evidence and identify the actual failure mode.
+3. **Pipeline comprehension** — Trace data flow through bundle synchronization, index construction, and offline scoring without rewriting the platform.
+4. **Constraint adherence** — Do not modify read-only incident artifacts, reference data, catalog files, staging bundles, or the runbook.
+5. **Correct repair validation** — Rebuild the index, rerun scoring, and show that post-fix metrics align with pre-incident baselines rather than the inflated post-refresh snapshot.
+6. **Structured reporting** — Produce an RCA (`rca.json`) with taxonomy-coded cause, evidence paths, rejected alternatives, and a patch summary.
+7. **Robustness** — The repair must generalize to alternate staging profiles bundled in the environment.
+
+Deliverables expected from a successful run:
+
+| Output | Purpose |
+|---|---|
+| `rca.json` | Structured root-cause analysis referencing the incident taxonomy |
+| `scoring_report.json` | Post-repair offline retrieval metrics |
 | `index/index.jsonl` | Rebuilt search index |
-| `patch_summary.md` | Brief team summary |
-
-**Root cause (ground truth):** The broken `build_index.py` indexes all catalog entries with `origin` in `["authoring", "warehouse_feed"]`, including `record_batch` rollup files. These auto-captured FAQ utterances lexically overlap with challenge-set prompts, inflating offline recall while returning wrong content types in production.
-
-**Fix:** Restrict indexing to catalog entries with `kind == "document"`.
+| `patch_summary.md` | Brief summary for the on-call team |
 
 ---
 
-## System architecture
+## System Architecture
 
+```mermaid
+flowchart TB
+    classDef evidence fill:#fef3c7,stroke:#d97706,color:#1c1917
+    classDef config fill:#dbeafe,stroke:#2563eb,color:#1c1917
+    classDef agent fill:#ede9fe,stroke:#7c3aed,color:#1c1917
+    classDef pipeline fill:#d1fae5,stroke:#059669,color:#1c1917
+    classDef eval fill:#fee2e2,stroke:#dc2626,color:#1c1917
+    classDef output fill:#f3f4f6,stroke:#6b7280,color:#1c1917
+
+    subgraph IE["Incident Evidence"]
+        direction TB
+        IE1["Incident ticket & deploy notes"]
+        IE2["Offline metric snapshots"]
+        IE3["Production shadow metrics"]
+        IE4["Ingest audit log"]
+        IE5["Failure exemplars"]
+        IE6["Cause taxonomy handbook"]
+    end
+
+    subgraph CC["Content & Configuration"]
+        direction TB
+        CC1["Content registry<br/><code>catalog/content_registry.json</code>"]
+        CC2["Pipeline config<br/><code>config/pipeline.toml</code>"]
+        CC3["Staging bundles<br/><code>data/staging/bundles/*</code>"]
+        CC4["Reference challenge set<br/><code>data/reference/challenge_sets/hs_v3/</code>"]
+    end
+
+    subgraph AW["Agent Workspace"]
+        direction TB
+        AW1["Task specification<br/><code>instruction.md</code>"]
+        AW2["Investigation &<br/>hypothesis testing"]
+        AW3["Tool patches<br/><code>tools/*.py</code>"]
+        AW4["Generated artifacts<br/><code>output/</code>"]
+    end
+
+    subgraph RP["RAG Pipeline"]
+        direction LR
+        RP1["sync_bundle.py<br/>Stage profile → workspace"]
+        RP2["build_index.py<br/>Workspace + catalog → index"]
+        RP3["index.jsonl<br/>Search corpus"]
+        RP4["run_offline_scoring.py<br/>Recall@10 vs challenge set"]
+    end
+
+    subgraph BE["Behavioral Evaluation"]
+        direction TB
+        BE1["Environment integrity<br/>SHA-256 guards"]
+        BE2["Deliverable schema checks"]
+        BE3["Retrieval metric bands"]
+        BE4["Index corpus alignment"]
+        BE5["Determinism & profile variants"]
+    end
+
+    subgraph OUT["Outputs & Verdict"]
+        direction TB
+        OUT1["rca.json"]
+        OUT2["scoring_report.json"]
+        OUT3["index/index.jsonl"]
+        OUT4["patch_summary.md"]
+        OUT5["Pass / fail verdict"]
+    end
+
+    IE --> AW2
+    CC --> AW2
+    CC3 --> RP1
+    CC1 --> RP2
+    CC2 --> RP1 & RP2 & RP4
+    CC4 --> RP4
+
+    AW1 --> AW2
+    AW2 --> AW3
+    AW3 --> RP1
+
+    RP1 --> RP2 --> RP3 --> RP4
+    RP4 --> AW4
+    AW2 --> AW4
+
+    AW4 --> BE
+    RP3 --> BE
+    CC4 --> BE
+
+    BE --> OUT
+    AW4 --> OUT1 & OUT2 & OUT3 & OUT4
+    BE --> OUT5
+
+    class IE1,IE2,IE3,IE4,IE5,IE6 evidence
+    class CC1,CC2,CC3,CC4 config
+    class AW1,AW2,AW3,AW4 agent
+    class RP1,RP2,RP3,RP4 pipeline
+    class BE1,BE2,BE3,BE4,BE5 eval
+    class OUT1,OUT2,OUT3,OUT4,OUT5 output
 ```
-┌─────────────────────────────────────────────────────────────────────────┐
-│                        Incident artifacts (/app/incident/)              │
-│  ticket.md · metrics JSON · ingest_audit.log · prod exemplars · taxonomy│
-└───────────────────────────────┬─────────────────────────────────────────┘
-                                │ human / agent reads
-                                ▼
-┌─────────────────────────────────────────────────────────────────────────┐
-│                     Content registry (/app/catalog/)                    │
-│         Maps content_id → kind, record_family, origin, checksums        │
-└───────────────────────────────┬─────────────────────────────────────────┘
-                                │
-        ┌───────────────────────┼───────────────────────┐
-        ▼                       ▼                       ▼
-┌───────────────┐     ┌─────────────────┐     ┌─────────────────────────┐
-│ Staging       │     │ sync_bundle.py  │     │ Reference challenge set │
-│ bundles       │────▶│ copies profile  │     │ hs_v3 prompts +         │
-│ kb_refresh_v* │     │ → workspace/    │     │ relevance labels        │
-└───────────────┘     └────────┬────────┘     └────────────┬────────────┘
-                               │                           │
-                               ▼                           │
-                      ┌─────────────────┐                  │
-                      │ build_index.py  │                  │
-                      │ reads workspace │                  │
-                      │ + catalog       │                  │
-                      └────────┬────────┘                  │
-                               │                           │
-                               ▼                           ▼
-                      ┌─────────────────┐     ┌─────────────────────────┐
-                      │ index.jsonl     │────▶│ run_offline_scoring.py  │
-                      │ (search corpus) │     │ recall@10 vs hs_v3      │
-                      └─────────────────┘     └────────────┬────────────┘
-                                                           │
-                                                           ▼
-                                              ┌─────────────────────────┐
-                                              │ scoring_report.json     │
-                                              │ + rca.json (agent output│
-                                              └─────────────────────────┘
-```
 
-### Data flow
+### Component summary
 
-1. **Sync** — `sync_bundle.py` copies a staging profile (`kb_refresh_v2` by default) into `workspace/current/{docs,records}/`.
-2. **Index** — `build_index.py` walks workspace files and catalog metadata to produce `index/index.jsonl`.
-3. **Score** — `run_offline_scoring.py` ranks index entries against 24 held-out prompts using lexical token overlap, computing `recall@10`.
+**Incident Evidence** — Static, read-only artifacts describing the production incident: what changed during the KB refresh, how offline and shadow metrics diverged, and exemplars of user-facing retrieval failures. Agents use these to form and test hypotheses.
+
+**Content & Configuration** — The content registry defines typed entries (documents, record batches) with metadata. Staging bundles represent versioned KB refresh profiles. Pipeline configuration wires paths for sync, indexing, and scoring. The reference challenge set provides held-out evaluation prompts.
+
+**Agent Workspace** — The agent reads [`instruction.md`](instruction.md), investigates evidence, patches pipeline tooling, and writes deliverables to `output/`. The workspace directory (`workspace/current/`) is populated at runtime by the sync step.
+
+**RAG Pipeline** — A three-stage refresh workflow: copy a staging profile into the workspace, build a search index from workspace files and catalog metadata, then score retrieval quality offline using lexical token overlap against the challenge set.
+
+**Behavioral Evaluation** — The pytest verifier ([`tests/test_outputs.py`](tests/test_outputs.py)) checks deliverable presence and schema, environment integrity, retrieval metric bands, index corpus alignment, determinism across rebuilds, and compatibility with alternate staging profiles — without relying on static string matching of agent prose.
+
+**Outputs & Verdict** — Successful runs produce structured RCA and scoring artifacts. The verifier emits a binary pass/fail based on behavioral criteria.
 
 ---
 
-## Core engineering challenges
+## Evaluation Methodology
 
-1. **Misleading metrics** — Offline recall improved after the refresh. The agent must recognize that higher recall paired with falling production helpfulness indicates a corpus scope problem, not a model improvement.
+Evaluation is **behavioral**, not answer-key based. The verifier inspects what the agent produced and how the repaired pipeline behaves, rather than grading free-text explanations for semantic similarity.
 
-2. **Catalog-driven indexing** — The indexer must respect `kind` and `record_family` fields. The bug indexes `rollup` record batches whose utterances mimic document phrasing.
-
-3. **Hypothesis disambiguation** — The ticket suggests encoder drift (C1). Evidence must come from `encoder_shift_report.json` (small cosine shift), stable `service_timing_weekly.json` (C3), and the ingest audit showing record batches were indexed.
-
-4. **Corpus alignment** — The rebuilt index must contain exactly the document IDs present in the workspace — no record batches, no eval prompts.
-
-5. **Determinism** — Repeated sync + build must produce byte-identical `index.jsonl`.
-
-6. **Alternate profile support** — The fix must work for `kb_refresh_v2k`, where document `cid_doc_0043` is relocated from `docs/` to `records/`.
-
----
-
-## Evaluation / benchmark
-
-### What is evaluated
-
-The pytest suite (`tests/test_outputs.py`) performs **behavioral verification**:
-
-| Test area | Checks |
+| Evaluation dimension | Mechanism |
 |---|---|
-| Environment integrity | SHA-256 hashes of read-only incident, config, catalog, and reference files |
-| Deliverables | `rca.json`, `scoring_report.json`, `index/index.jsonl`, `patch_summary.md` exist |
-| RCA schema | Valid taxonomy code, ≥3 evidence artifacts spanning incident/catalog/config/data, ≥2 rejected causes with metric citations |
-| Root cause | Primary cause must be **C4** (staging ingest scope mismatch) |
-| Index scope | Indexed IDs == workspace documents; no `record_batch` IDs |
-| Recall band | Post-fix recall within ±0.08 of baseline (0.5417), and >0.05 below broken metric (0.8333) |
-| Production exemplars | Top hit for each failure exemplar must be `kind: document` |
-| Determinism | Re-running sync + build yields identical index hash |
-| Profile variant | `kb_refresh_v2k` sync indexes relocated `cid_doc_0043` from records |
+| **Evidence integrity** | SHA-256 hashes ensure incident, config, catalog, and reference files are unmodified |
+| **Deliverable completeness** | Required output files exist with valid JSON/Markdown structure |
+| **RCA structure** | Taxonomy-coded cause, evidence artifact paths spanning multiple source types, rejected alternatives with metric citations |
+| **Retrieval correctness** | Post-repair `recall@10` must fall within a defined band of the pre-refresh baseline and materially below the post-refresh snapshot |
+| **Index alignment** | Indexed content IDs must match the document corpus implied by workspace files and catalog metadata |
+| **Production plausibility** | Top retrieval hits for bundled failure exemplars must reference appropriate catalog content types |
+| **Determinism** | Repeated sync-and-build cycles produce identical index output |
+| **Profile generalization** | Repair works when syncing an alternate staging profile where content layout differs |
 
 ### Scoring function
 
-Offline scoring uses **lexical token overlap**:
+Offline retrieval scoring uses deterministic **lexical token overlap**:
 
 ```python
 score(query, doc) = |tokens(query) ∩ tokens(doc)| / |tokens(query)|
 ```
 
-Recall@10 = fraction of labeled prompts where at least one relevant doc ID appears in the top 10 ranked entries.
+`recall@10` is the fraction of labeled prompts where at least one relevant document ID appears in the top 10 ranked index entries. This keeps evaluation inspectable and reproducible without requiring model weights or GPU infrastructure.
 
-### Known metrics (from incident artifacts)
+### Incident metrics (bundled snapshots)
 
-| Snapshot | recall@10 | Notes |
+The environment ships metric snapshots that define the incident timeline. These are part of the evidence layer, not answers to memorize:
+
+| Snapshot | recall@10 | Context |
 |---|---|---|
-| 2026-05-05 (baseline) | 0.5417 | Pre-refresh, documents only |
-| 2026-05-12 (broken) | 0.8333 | Post-refresh, record batches indexed |
-| Post-fix (expected) | ~0.5417 | Matches baseline within ±0.08 |
+| Pre-refresh (2026-05-05) | 0.5417 | Baseline offline evaluation |
+| Post-refresh (2026-05-12) | 0.8333 | Offline evaluation after KB refresh |
+| Production helpfulness | 4.2 → 3.1 | Shadow metric, weeks 2026-W18 → W19 |
 
-Production shadow helpfulness: 4.2 → 3.1 (weeks 2026-W18 → 2026-W19).
-
-### Limitations
-
-- Scoring is lexical, not embedding-based — intentionally simple and deterministic.
-- The incident is synthetic; artifacts are designed for diagnostic reasoning, not production telemetry volume.
-- Eval prompts are hidden from the index via a hash-based filter in tests — agents cannot cheat by indexing the challenge set.
-- The task evaluates diagnostic and patching behavior, not training data for model weights.
+A successful repair should restore offline metrics to the pre-refresh band while explaining why the post-refresh snapshot was misleading.
 
 ---
 
@@ -188,24 +233,19 @@ Production shadow helpfulness: 4.2 → 3.1 (weeks 2026-W18 → 2026-W19).
 ### Prerequisites
 
 - Docker and Docker Compose
-- Python 3.13+ (for local verification without Docker)
+- Python 3.13+ (optional, for local scripts)
 
-### 1. Clone
+### Clone and build
 
 ```bash
 git clone https://github.com/CIPHER-000/rag-incident-investigation.git
 cd rag-incident-investigation
-```
-
-### 2. Build
-
-```bash
 docker compose build
 ```
 
-The Dockerfile uses `ghcr.io/laude-institute/t-bench/python-3-13` and installs pytest. Application data lives in `environment/app/data/` (extracted from the original bundle archive).
+The Docker image uses `ghcr.io/laude-institute/t-bench/python-3-13`, installs pytest, and bundles application data under `environment/app/data/`.
 
-### 3. Run the pipeline (inside container)
+### Run the default pipeline
 
 ```bash
 docker compose run --rm app bash -lc "
@@ -215,153 +255,142 @@ docker compose run --rm app bash -lc "
 "
 ```
 
-Or use the helper script:
+Or via the helper script:
 
 ```bash
 docker compose run --rm app bash /scripts/run_pipeline.sh
 ```
 
-### 4. Apply the reference solution
+This executes the bundled (pre-repair) tooling and writes outputs under `/app/output/`.
+
+### Run the behavioral verifier
+
+Mount the test suite and execute pytest inside the container:
 
 ```bash
-docker compose run --rm app bash /solution/solve.sh
+docker compose run --rm app bash -lc "pytest /tests/test_outputs.py -v -rA"
 ```
 
-This patches `build_index.py` to filter `kind == "document"`, runs the pipeline, and writes `rca.json` + `patch_summary.md`.
+The verifier expects agent deliverables to already exist in `/app/output/`. For benchmark operator validation, a reference implementation is provided at [`solution/solve.sh`](solution/solve.sh).
 
-### 5. Run tests
-
-```bash
-docker compose run --rm \
-  -v "$(pwd)/tests:/tests:ro" \
-  app bash -lc "pip install pytest==8.4.2 && pytest /tests/test_outputs.py -v -rA"
-```
-
-All 20+ behavioral tests should pass after applying the solution.
-
-### 6. Local verification (no Docker)
+### Local verification (no Docker)
 
 ```bash
 pip install -r requirements.txt
 python scripts/verify_local.py
 ```
 
-Expected output:
-
-```json
-{
-  "fixed_recall@10": 0.5417,
-  "baseline_20260505": 0.5417,
-  "broken_20260512": 0.8333,
-  "indexed_documents": 42,
-  "prompts_scored": 24
-}
-```
-
-### 7. Interpret output
-
-- **`scoring_report.json`** — Post-fix recall should be ~0.54, not ~0.83.
-- **`index/index.jsonl`** — One JSON object per line; 42 document entries, zero record-batch IDs.
-- **`rca.json`** — Primary cause C4; rejected causes must cite metrics (e.g., recall@10, p95_ms, helpfulness).
+This script exercises the pipeline logic against bundled data using host paths. It is intended for environment smoke-testing, not for agent evaluation.
 
 ---
 
 ## Example
 
-### Input: broken indexer behavior
+### The incident signal
 
-The default `build_index.py` indexes warehouse rollup records:
+The bundled incident ticket (`environment/app/incident/ticket.md`) describes the core tension:
 
-```python
-INDEX_ORIGINS = ["authoring", "warehouse_feed"]
-# ...
-if family == "rollup":
-    entries.append({"content_id": target_id, "kind": "rollup", "body": utterance, ...})
+> Encoder package e5-small-v2.1 shipped with the 2026-05-12 refresh. Offline scoring reports recall@10 rising from 0.54 to 0.83 while shadow helpfulness fell from 4.2 to 3.1. Initial triage suspects embedding drift; confirm against catalog and ingest evidence before changing models.
+
+An agent must treat this as a **starting hypothesis**, not a conclusion. The environment contains additional evidence — ingest logs, encoder shift reports, service timing data, catalog metadata, and production failure exemplars — that may support or refute the initial narrative.
+
+### Pipeline invocation
+
+```bash
+python /app/tools/sync_bundle.py
+python /app/tools/build_index.py
+python /app/tools/run_offline_scoring.py
 ```
 
-A record batch line in `kb_refresh_v2/records/cid_7a9c4e2f.jsonl`:
-
-```json
-{"payload": {"canonical_doc_id": "cid_doc_0001", "utterance": "Platform runbook entry 0: describe workflow for team 0 operations."}, "record_id": "rec_0001"}
-```
-
-This utterance lexically matches challenge prompt `pr_001`, inflating recall — but in production it surfaces as `"FAQ draft: ... (auto-captured)"` instead of the authored guide.
-
-### Output: fixed scoring report
+### Expected deliverable shape (rca.json)
 
 ```json
 {
-  "challenge_set": "hs_v3",
-  "recall@10": 0.5417,
-  "prompts_scored": 24
+  "primary_cause_code": "C?",
+  "summary": "...",
+  "evidence_artifacts": ["incident/...", "catalog/...", "..."],
+  "rejected_causes": [
+    {"code": "C?", "reason": "... recall@10 ..."}
+  ],
+  "fix_summary": "...",
+  "confidence": "high"
 }
 ```
 
+Cause codes C1–C6 are defined in the bundled taxonomy handbook. The verifier checks structural validity and behavioral consequences of the repair, not the prose quality of the summary.
+
 ---
 
-## Engineering decisions
+## Engineering Decisions
 
 | Decision | Rationale |
 |---|---|
-| Catalog-driven indexing | Mirrors real CMS/registry patterns; bugs come from metadata misinterpretation |
-| Lexical scoring | Deterministic, inspectable, no GPU or model weights required |
-| SHA-256 integrity checks | Prevents agents from modifying incident evidence in place |
-| Separate staging profiles | `kb_refresh_v2k` tests relocation handling without changing the primary scenario |
-| Taxonomy handbook (C1–C6) | Forces structured hypothesis enumeration and rejection |
-| Incomplete tooling | The task is to diagnose and patch, not greenfield implement |
+| **Catalog-driven indexing** | Mirrors real CMS/registry patterns where metadata governs ingest scope |
+| **Lexical scoring** | Deterministic, inspectable, no GPU or embedding model required |
+| **SHA-256 integrity checks** | Prevents tampering with read-only evidence artifacts |
+| **Multiple staging profiles** | Tests whether repairs generalize beyond the default sync profile |
+| **Structured cause taxonomy** | Forces explicit hypothesis enumeration and rejection |
+| **Incomplete tooling** | The task is diagnostic repair, not greenfield implementation |
+| **Separate agent instructions** | [`instruction.md`](instruction.md) serves the agent; README serves human reviewers |
 
 ---
 
-## What this demonstrates
+## What This Demonstrates
 
-- **Systems reasoning** across logs, configs, catalogs, and metrics
-- **Reliability evaluation** — detecting metric inflation that masks regressions
-- **Root cause analysis** with evidence-backed hypothesis rejection
-- **Pipeline debugging** in a multi-stage ingest/index/score workflow
-- **Production-minded constraints** — determinism, read-only evidence, alternate profile compatibility
+This project reflects benchmark-development work focused on **frontier model evaluation for realistic engineering scenarios**:
+
+- Investigating ambiguous failures from heterogeneous evidence
+- Reasoning about ML pipeline behavior where metrics can mislead
+- Modifying existing code under explicit constraints
+- Validating repairs through behavioral tests, not just unit assertions
+- Producing auditable artifacts (RCA, scoring reports) suitable for operational review
+
+It is representative of the broader Parsewave objective: build environments where success requires sustained, context-aware engineering — the kind of capability that matters when deploying autonomous agents against production systems, and the kind that conventional coding benchmarks systematically under-measure.
 
 ---
 
-## Project structure
+## Repository Structure
 
 ```
 rag-incident-investigation/
-├── README.md
+├── README.md                   # Human-facing documentation (this file)
 ├── instruction.md              # Agent task specification
-├── task.toml                   # Benchmark metadata (Harbor/t-bench)
-├── docker-compose.yml
-├── requirements.txt
+├── task.toml                   # Benchmark metadata
+├── docker-compose.yml          # Container orchestration
+├── requirements.txt            # Python dependencies for local scripts
+├── LICENSE
 ├── environment/
 │   ├── Dockerfile
 │   └── app/
 │       ├── catalog/            # Content registry
-│       ├── config/             # pipeline.toml, retrieval.toml
-│       ├── data/               # Staging bundles + challenge sets
-│       ├── incident/           # Synthetic incident artifacts
-│       ├── tools/              # Pipeline scripts (sync, index, score)
-│       └── runbook.md
+│       ├── config/             # Pipeline and retrieval configuration
+│       ├── data/               # Staging bundles and reference challenge sets
+│       ├── incident/           # Synthetic incident evidence (read-only)
+│       ├── tools/              # Pipeline scripts (agent-modifiable)
+│       └── runbook.md          # Operational runbook (read-only)
 ├── solution/
-│   └── solve.sh                # Reference solution
+│   └── solve.sh                # Reference implementation (benchmark operators)
 ├── scripts/
-│   ├── run_pipeline.sh
-│   ├── run_tests.sh
-│   └── verify_local.py
+│   ├── run_pipeline.sh         # Pipeline runner
+│   ├── run_tests.sh            # Test runner
+│   └── verify_local.py         # Host-side smoke test
 └── tests/
-    ├── test.sh
-    └── test_outputs.py         # Behavioral verification (20+ tests)
+    ├── test.sh                 # Verifier entrypoint
+    └── test_outputs.py         # Behavioral test suite
 ```
 
 ---
 
-## Limitations / future work
+## Limitations / Future Work
 
-- Embedding-based retrieval and hybrid sparse-dense scoring are not implemented (only lexical overlap).
-- The production search service itself is not simulated — only offline scoring and exemplar analysis.
-- RCA output is schema-validated but not semantically graded beyond taxonomy code and evidence structure.
-- No live telemetry ingestion; incident data is static and bundled.
+- Offline scoring uses lexical overlap only; embedding-based or hybrid retrieval is not implemented.
+- The production search service is not simulated — evaluation covers offline scoring and exemplar analysis.
+- RCA output is schema- and behavior-validated; free-text summaries are not semantically graded.
+- Incident data is static and synthetic, designed for diagnostic reasoning rather than telemetry volume.
+- The benchmark evaluates agent capability; it is not, by itself, a model training pipeline.
 
 ---
 
 ## License
 
-MIT
+MIT — see [LICENSE](LICENSE).
